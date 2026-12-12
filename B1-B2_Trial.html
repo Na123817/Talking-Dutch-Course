@@ -384,6 +384,10 @@
   input[type=checkbox]:checked { background: var(--accent); border-color: var(--accent); }
   input[type=checkbox]:checked::before { transform: scale(1); }
   input[type=checkbox]:focus-visible { outline: 2px solid var(--accent-border); outline-offset: 2px; }
+
+/* Square checkbox when ticked */
+input[type=checkbox] { position: relative; box-sizing: border-box; flex: 0 0 18px; width: 18px !important; min-width: 18px; height: 18px !important; min-height: 18px; max-height: 18px; }
+input[type=checkbox]::before { position: absolute; left: 50%; top: 50%; margin: -5px 0 0 -5px; }
 </style>
 </head>
 <body>
@@ -474,10 +478,10 @@ function sessionHTML(m,s,idx){
   const fixed = s.items.filter(i=>i.k==="w"||i.k==="g");
   const tags = s.items.filter(i=>!(i.k==="w"||i.k==="g"));
   const fl = fixed.length ? `<div class="fixed-line">${fixed.map(i=>`<span class="it">${link(i)} <span class="mm">${i.m?"· "+i.m+" min":""}</span></span>`).join("")}</div>` : "";
-  const tg = tags.map(i=>{ const cls=`tag ${KIND_TAG[i.k]||"tag-a"}`; const lab=`${esc(i.t)}${i.m?" · "+i.m+" min":""}`; const rv=i.w?(m.cp?cpWords(m):recycle(m)).map(x=>"M"+x.n+": "+x.w.replace(/\s*\n\s*/g,", ")).join(" | "):""; 
-     return i.u ? `<a class="${cls}" style="text-decoration:none" href="${esc(i.u)}" target="_blank" rel="noopener">${lab}</a>` : `<span class="${cls}"${rv?` title="${esc("Review: "+rv)}"`:""}>${lab}</span>`; }).join("");
+  const tg = tags.map(i=>{ const cls=`tag ${KIND_TAG[i.k]||"tag-a"}`; const lab=esc(i.t); const rv=i.w?(m.cp?cpWords(m):recycle(m)).map(x=>"M"+x.n+": "+x.w.replace(/\s*\n\s*/g,", ")).join(" | "):""; 
+     return (i.u ? `<a class="${cls}" style="text-decoration:none" href="${esc(i.u)}" target="_blank" rel="noopener">${lab}</a>` : `<span class="${cls}"${rv?` title="${esc("Review: "+rv)}"`:""}>${lab}</span>`) + (i.m?` <span class="mm">· ${i.m} min</span>`:""); }).join("");
   const CATS=[["wb","Workbook"],["gr","Grammar"],["ex","Exam"],["nw","News"],["pc","Podcast"],["tv","TV Program"],["ot","Other"]];
-  const pill=i=>{ const cls=`tag ${KIND_TAG[i.k]||"tag-a"}`; const lab=`${esc(i.t)}${i.m?" · "+i.m+" min":""}`; return i.u?`<a class="${cls}" style="text-decoration:none" href="${esc(i.u)}" target="_blank" rel="noopener">${lab}</a>`:`<span class="${cls}">${lab}</span>`; };
+  const pill=i=>{ const cls=`tag ${KIND_TAG[i.k]||"tag-a"}`; const lab=esc(i.t); return (i.u?`<a class="${cls}" style="text-decoration:none" href="${esc(i.u)}" target="_blank" rel="noopener">${lab}</a>`:`<span class="${cls}">${lab}</span>`) + (i.m?` <span class="mm">· ${i.m} min</span>`:""); };
   const catOf=i=>i.c||(i.k==="w"?"wb":i.k==="g"?"gr":i.k==="c"?"ex":"ot");
   const fx=s.items.filter(i=>i.c==="fx"), rest=s.items.filter(i=>i.c!=="fx");
   const H=(i,f)=>i.h?i[f]:esc(i[f]);

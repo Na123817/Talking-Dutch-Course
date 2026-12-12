@@ -354,6 +354,10 @@
   input[type=checkbox]:checked { background: var(--accent); border-color: var(--accent); }
   input[type=checkbox]:checked::before { transform: scale(1); }
   input[type=checkbox]:focus-visible { outline: 2px solid var(--accent-border); outline-offset: 2px; }
+
+/* Square checkbox when ticked */
+input[type=checkbox] { position: relative; box-sizing: border-box; flex: 0 0 18px; width: 18px !important; min-width: 18px; height: 18px !important; min-height: 18px; max-height: 18px; }
+input[type=checkbox]::before { position: absolute; left: 50%; top: 50%; margin: -5px 0 0 -5px; }
 </style>
 </head>
 <body>
@@ -421,32 +425,32 @@ const SESSION_TYPES = [
   {
     letter: "A",
     tags: [
-      {text: "Easy Dutch Podcasts · 8 min", cls: "tag-p", url: "https://open.spotify.com/show/2JTx3Ts6KdW2XqgtCpWUL5"},
-      {text: "NOS Nieuws · 9 min", cls: "tag-t", url: "https://nos.nl"},
-      {text: "Oefenexamen: Lezen - A2 · 8 min", cls: "tag-c", url: "https://www.inburgeren.nl/examen-doen/oefenen.jsp"},
+      {text: "Easy Dutch Podcasts", min: 8, cls: "tag-p", url: "https://open.spotify.com/show/2JTx3Ts6KdW2XqgtCpWUL5"},
+      {text: "NOS Nieuws", min: 9, cls: "tag-t", url: "https://nos.nl"},
+      {text: "Oefenexamen: Lezen - A2", min: 8, cls: "tag-c", url: "https://www.inburgeren.nl/examen-doen/oefenen.jsp"},
     ]
   },
   {
     letter: "B",
     tags: [
-      {text: "Easy Dutch · 4 min", cls: "tag-p", url: "https://www.youtube.com/c/EasyDutch"},
-      {text: "Korte verhalen · 5 min", cls: "tag-a", url: "https://drive.google.com/file/d/1TC1WdVKc2_cuiPLmBdXvMPhvTVM31hEW/view?usp=drive_link"},
-      {text: "Oefenexamen: Luisteren - A2 · 8 min", cls: "tag-c", url: "https://www.inburgeren.nl/examen-doen/oefenen.jsp"},
+      {text: "Easy Dutch", min: 4, cls: "tag-p", url: "https://www.youtube.com/c/EasyDutch"},
+      {text: "Korte verhalen", min: 5, cls: "tag-a", url: "https://drive.google.com/file/d/1TC1WdVKc2_cuiPLmBdXvMPhvTVM31hEW/view?usp=drive_link"},
+      {text: "Oefenexamen: Luisteren - A2", min: 8, cls: "tag-c", url: "https://www.inburgeren.nl/examen-doen/oefenen.jsp"},
     ]
   },
   {
     letter: "C",
     tags: [
-      {text: "NOS Journaal · 9 min", cls: "tag-t", url: "https://npo.nl/start/serie/nos-journaal-in-makkelijke-taal/afleveringen"},
-      {text: "Dictees · 5 min", cls: "tag-a", url: "https://onzetaal.nl/taalloket/oefenen-voor-dictees"},
-      {text: "Oefenexamen: Schrijven - A2 · 8 min", cls: "tag-c", url: "https://www.inburgeren.nl/examen-doen/oefenen.jsp"},
+      {text: "NOS Journaal", min: 9, cls: "tag-t", url: "https://npo.nl/start/serie/nos-journaal-in-makkelijke-taal/afleveringen"},
+      {text: "Dictees", min: 5, cls: "tag-a", url: "https://onzetaal.nl/taalloket/oefenen-voor-dictees"},
+      {text: "Oefenexamen: Schrijven - A2", min: 8, cls: "tag-c", url: "https://www.inburgeren.nl/examen-doen/oefenen.jsp"},
     ]
   },
   {
     letter: "D",
     tags: [
-      {text: "De slimste mens · 8 min", cls: "tag-a", url: "https://npo.nl/start/serie/de-slimste-mens/afleveringen/seizoen-29"},
-      {text: "Oefenexamen: Spreken - A2 · 8 min", cls: "tag-c", url: "https://www.inburgeren.nl/examen-doen/oefenen.jsp"},
+      {text: "De slimste mens", min: 8, cls: "tag-a", url: "https://npo.nl/start/serie/de-slimste-mens/afleveringen/seizoen-29"},
+      {text: "Oefenexamen: Spreken - A2", min: 8, cls: "tag-c", url: "https://www.inburgeren.nl/examen-doen/oefenen.jsp"},
     ]
   }
 ];
@@ -761,7 +765,7 @@ for (let mod = 1; mod <= 32; mod++) {
         <div class="fixed-line">
           ${EXTRA_LINKS.map(l => l.parts ? l.parts.map((p, i) => `<a href="${p.url}" target="_blank" class="fixed-link">${i === 0 ? l.label + ' ' : ''}${p.text}</a>`).join(' + ') : `<a href="${l.url}" target="_blank" class="fixed-link">${l.text}</a>`).join(' &nbsp;|&nbsp; ')}
         </div>
-        <div class="tags">${t.tags.map(tg => `<a href="${tg.url}" target="_blank" class="tag ${tg.cls}" style="text-decoration:none;">${tg.text}</a>`).join('')}</div>
+        <div class="tags">${t.tags.map(tg => `<a href="${tg.url}" target="_blank" class="tag ${tg.cls}" style="text-decoration:none;">${tg.text}</a>${tg.min?` <span class="mm" style="font-family:var(--font-mono);font-size:11px;color:var(--text-faint);align-self:center;">· ${tg.min} min</span>`:""}`).join('')}</div>
         <div class="hw-section">
           <div class="hw-label">Notes</div>
           <textarea autocomplete="off" class="hw-input ${hasNote}" rows="1" placeholder="Notes..." oninput="autoGrow(this)" onchange="saveNote(${mod},${ses},this)">${note}</textarea>
