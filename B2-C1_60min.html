@@ -394,6 +394,7 @@ input[type=checkbox]::before { content: none !important; }
 input[type=checkbox]::before { position: absolute; left: 50%; top: 50%; margin: -5px 0 0 -5px; }
 </style>
 <style>.mod-all{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;color:var(--accent);cursor:pointer;white-space:nowrap;user-select:none;}@media (max-width:480px){.mod-right .mod-bar-bg{display:none;}}</style>
+<style>input[type=checkbox]{-webkit-appearance:none!important;appearance:none!important;background:#F3E7D3 center/12px 12px no-repeat!important;border:1px solid #d9c9ad!important;border-radius:4px!important;display:inline-block!important;cursor:pointer;}input[type=checkbox]:checked{background-color:var(--accent)!important;border-color:var(--accent)!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6.5l2.6 2.6L10 3.4' fill='none' stroke='%231a0f08' stroke-width='2.2'/%3E%3C/svg%3E")!important;}input[type=checkbox]:indeterminate{background-color:var(--accent)!important;border-color:var(--accent)!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6h7' fill='none' stroke='%231a0f08' stroke-width='2.2'/%3E%3C/svg%3E")!important;}.stu-name{color:var(--accent);font-weight:700;}</style>
 </head>
 <body>
 <div id="gate" style="display:none"><div class="gcard"><div class="gbrand">Talking Dutch · B2-C1 · 200 lessons of 60 min</div><h1>Welcome</h1><p>Enter your name to start.</p>
@@ -452,7 +453,7 @@ window.addEventListener("error",e=>{ if(String(e.message).includes("awaiting nam
 if(!NAME){ showGate(""); throw new Error("awaiting name"); }
 ls(()=>localStorage.setItem(BASE+"__name", NAME));
 (function(){ const d=new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
-  document.getElementById("hstu").innerHTML = esc(NAME)+' <b>Level '+esc("B2-C1".replace("-","–"))+'</b> <small>'+d+'</small>'+(PRESET?'':'<a class="login-link" href="#" onclick="showGate(NAME);return false">change name</a>');
+  document.getElementById("hstu").innerHTML = '<span class="stu-name">'+esc(NAME)+'</span> <b>Level '+esc("B2-C1".replace("-","–"))+'</b> <small>'+d+'</small>'+(PRESET?'':'<a class="login-link" href="#" onclick="showGate(NAME);return false">change name</a>');
   document.title = "Talking Dutch · "+NAME+" · B2-C1"; })();
 let KEY, S;
 function load(){
