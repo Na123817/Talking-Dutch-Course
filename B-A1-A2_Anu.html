@@ -363,6 +363,7 @@ input[type=checkbox] { -webkit-appearance: checkbox !important; appearance: auto
 input[type=checkbox]::before { content: none !important; }
 input[type=checkbox]::before { position: absolute; left: 50%; top: 50%; margin: -5px 0 0 -5px; }
 </style>
+<style>.mod-all{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;color:var(--accent);cursor:pointer;white-space:nowrap;user-select:none;}@media (max-width:480px){.mod-right .mod-bar-bg{display:none;}}</style>
 </head>
 <body>
 
@@ -660,6 +661,8 @@ function updateModuleUI(mod) {
   if (modEl) {
     modEl.dataset.done = done;
   }
+  const all = document.getElementById('mod-all-' + mod);
+  if (all) { all.checked = done === 4; all.indeterminate = done > 0 && done < 4; }
 }
 
 function toggleSession(mod, ses, el) {
@@ -672,6 +675,14 @@ function toggleSession(mod, ses, el) {
   updateGlobal();
   updateModuleUI(mod);
   syncRow(mod, ses);
+}
+
+function toggleWhole(mod, el) {
+  const want = el.checked;
+  for (let ses = 1; ses <= 4; ses++) {
+    const box = document.querySelector('#ses-' + mod + '-' + ses + ' input[type=checkbox]');
+    if (box.checked !== want) { box.checked = want; toggleSession(mod, ses, box); }
+  }
 }
 
 function saveNote(mod, ses, el) {
@@ -786,6 +797,7 @@ for (let mod = 1; mod <= 32; mod++) {
         <div class="mod-sub">4 · 200 minutes</div>
       </div>
       <div class="mod-right">
+        <label class="mod-all" onclick="event.stopPropagation()" title="Tick the whole module"><input type="checkbox" id="mod-all-${mod}" ${done === 4 ? 'checked' : ''} onchange="toggleWhole(${mod},this)">All</label>
         <div class="mod-bar-wrap">
           <div class="mod-bar-bg"><div class="mod-bar-fill" id="mod-bar-${mod}" style="width:${pct}%"></div></div>
           <span class="mod-count" id="mod-count-${mod}">${done}/4</span>
@@ -802,6 +814,7 @@ for (let mod = 1; mod <= 32; mod++) {
 }
 
 document.querySelectorAll('.hw-input').forEach(autoGrow);
+for (let m = 1; m <= 32; m++) updateModuleUI(m);
 updateGlobal();
 </script>
 </body>

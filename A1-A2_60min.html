@@ -393,6 +393,7 @@ input[type=checkbox] { -webkit-appearance: checkbox !important; appearance: auto
 input[type=checkbox]::before { content: none !important; }
 input[type=checkbox]::before { position: absolute; left: 50%; top: 50%; margin: -5px 0 0 -5px; }
 </style>
+<style>.mod-all{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid var(--border);border-radius:999px;font-size:12px;color:var(--accent);cursor:pointer;white-space:nowrap;user-select:none;}@media (max-width:480px){.mod-right .mod-bar-bg{display:none;}}</style>
 </head>
 <body>
 <div id="gate" style="display:none"><div class="gcard"><div class="gbrand">Talking Dutch · A1-A2 · 100 lessons of 60 min</div><h1>Welcome</h1><p>Enter your name to start.</p>
@@ -510,12 +511,13 @@ function render(){
     return `<div class="module ${m.cp?"cp":""}" data-n="${m.n}" data-done="${d}">
      <div class="module-header"><div class="mod-num ${d===m.ses.length?"complete":""}">${m.n}</div>
       <div class="mod-info"><div class="mod-title">${esc(m.title)}</div><div class="mod-sub">${sub}</div></div>
-      <div class="mod-right"><div class="mod-bar-wrap"><div class="mod-bar-bg"><div class="mod-bar-fill" style="width:${d/m.ses.length*100}%"></div></div><span class="mod-count">${d}/${m.ses.length}</span></div>
+      <div class="mod-right"><label class="mod-all" title="Tick the whole module"><input type="checkbox" data-all="${m.n}" ${d===m.ses.length?"checked":""}>All</label><div class="mod-bar-wrap"><div class="mod-bar-bg"><div class="mod-bar-fill" style="width:${d/m.ses.length*100}%"></div></div><span class="mod-count">${d}/${m.ses.length}</span></div>
       <svg class="chevron ${isOpen?"open":""}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6l4 4 4-4"/></svg></div></div>
      <div class="module-body ${isOpen?"open":""}">
       ${m.why?`<p class="why">${m.why}</p>`:""}${m.cp||m.nw?"":`<div class="words-box"><div class="hw-label">Words of this module (5–10, phrases too)</div><textarea autocomplete="off" class="hw-input ${S.words[m.n]?"has-note":""}" data-w="${m.n}" rows="2" placeholder="e.g. de boodschappen – de winkelwagen – afrekenen">${esc(S.words[m.n]||"")}</textarea></div>`}
       ${m.ses.map((s,i)=>sessionHTML(m,s,m.off+i+1)).join("")}</div></div>`; }).join("");
   applyFilter(); stats(); document.querySelectorAll("textarea").forEach(grow);
+  root.querySelectorAll("[data-all]").forEach(b=>{ const d=+b.closest(".module").dataset.done; b.indeterminate=d>0&&!b.checked; });
 }
 function grow(t){ t.style.height="auto"; t.style.height=Math.max(32,t.scrollHeight+2)+"px"; }
 function applyFilter(){
@@ -530,11 +532,12 @@ function stats(){
   const $=i=>document.getElementById(i); $("s-done").textContent=ses; $("s-rem").textContent=tot-ses; if($("s-hrs")) $("s-hrs").textContent=(mins/60).toFixed(1)+"h"; $("s-mod").textContent=mod;
 }
 const root=document.getElementById("mods");
-root.addEventListener("click",e=>{ const h=e.target.closest(".module-header"); if(!h) return; const b=h.nextElementSibling; b.classList.toggle("open"); h.querySelector(".chevron").classList.toggle("open"); b.querySelectorAll("textarea").forEach(grow); });
-root.addEventListener("change",e=>{ const k=e.target.dataset.k; if(!k) return; if(e.target.checked) S.chk[k]=1; else delete S.chk[k]; save();
+root.addEventListener("click",e=>{ const h=e.target.closest(".module-header"); if(!h||e.target.closest(".mod-all")) return; const b=h.nextElementSibling; b.classList.toggle("open"); h.querySelector(".chevron").classList.toggle("open"); b.querySelectorAll("textarea").forEach(grow); });
+root.addEventListener("change",e=>{ const all=e.target.dataset.all; if(all){ const m=MODS.find(x=>x.n==all); m.ses.forEach(x=>{ const c=`chk_${m.n}_${x.l}`; if(e.target.checked) S.chk[c]=1; else delete S.chk[c]; }); save(); const sc=window.scrollY; render(); window.scrollTo(0,sc); return; }
+  const k=e.target.dataset.k; if(!k) return; if(e.target.checked) S.chk[k]=1; else delete S.chk[k]; save();
   const mod=e.target.closest(".module"); const m=MODS.find(x=>x.n==mod.dataset.n), d=modDone(m); mod.dataset.done=d;
   mod.querySelector(".mod-count").textContent=d+"/"+m.ses.length; mod.querySelector(".mod-bar-fill").style.width=d/m.ses.length*100+"%"; mod.querySelector(".mod-num").classList.toggle("complete",d===m.ses.length);
-  e.target.closest(".session").classList.toggle("done",e.target.checked); stats(); applyFilter(); });
+  e.target.closest(".session").classList.toggle("done",e.target.checked); const ab=mod.querySelector("[data-all]"); ab.checked=d===m.ses.length; ab.indeterminate=d>0&&d<m.ses.length; stats(); applyFilter(); });
 let tm; root.addEventListener("input",e=>{ const t=e.target; grow(t);
   if(t.dataset.n){ if(t.value) S.note[t.dataset.n]=t.value; else delete S.note[t.dataset.n]; t.classList.toggle("has-note",!!t.value); }
   if(t.dataset.w){ if(t.value) S.words[t.dataset.w]=t.value; else delete S.words[t.dataset.w]; t.classList.toggle("has-note",!!t.value); }
